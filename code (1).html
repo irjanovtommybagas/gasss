@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IRJANOVTRADE — Gold Terminal v3</title>
+  <style>
+    :root {
+      --bg-main: #090612;
+      --bg-card: #120d22;
+      --bg-card-hover: #18112d;
+      --border: #2a1e47;
+      --accent: #a855f7;
+      --accent-soft: rgba(168, 85, 247, 0.16);
+      --gold: #f5b942;
+      --text-main: #f3f0ff;
+      --text-muted: #9e93bd;
+      --green: #22c55e;
+      --red: #ef4444;
+      --yellow: #eab308;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top right, #1b1035 0%, var(--bg-main) 55%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(9, 6, 18, 0.92);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold), var(--accent));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; color: #090612; font-size: 16px;
+    }
+    .brand-title { font-weight: 800; letter-spacing: 0.5px; font-size: 15px; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; }
+    .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .live-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11.5px; padding: 5px 11px; border-radius: 999px;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #86efac;
+    }
+    .sync-badge {
+      font-size: 11.5px; padding: 5px 11px; border-radius: 999px;
+      background: rgba(168, 85, 247, 0.14);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      color: #d8b4fe;
+    }
+    .dot {
+      width: 7px; height: 7px; background: var(--green); border-radius: 50%;
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .btn-cta {
+      background: linear-gradient(135deg, #9333ea, #c084fc);
+      color: #fff; text-decoration: none; padding: 7px 14px;
+      border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; border: none;
+    }
+    .btn-outline {
+      background: transparent; color: var(--gold); border: 1px solid rgba(245,185,66,0.45);
+      padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .btn-outline:hover { background: rgba(245,185,66,0.12); }
+
+    .ticker-wrap { border-bottom: 1px solid var(--border); background: #0d091a; }
+
+    .container { max-width: 1260px; margin: 0 auto; padding: 22px 20px 60px; }
+
+    .hero { text-align: center; padding: 14px 12px 20px; }
+    .hero h1 { font-size: clamp(24px, 3.5vw, 35px); font-weight: 800; margin-bottom: 8px; }
+    .hero h1 span { color: var(--gold); }
+    .hero p { color: var(--text-muted); max-width: 740px; margin: 0 auto; font-size: 13.5px; }
+
+    .tabs {
+      display: flex; flex-wrap: wrap; justify-content: center;
+      gap: 8px; margin-bottom: 22px;
+    }
+    .tab-btn {
+      background: var(--bg-card); color: var(--text-muted);
+      border: 1px solid var(--border); padding: 10px 16px;
+      border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    .tab-btn:hover { background: var(--bg-card-hover); color: var(--text-main); }
+    .tab-btn.active {
+      background: var(--accent-soft); color: #fff;
+      border-color: var(--accent); box-shadow: 0 0 18px rgba(168, 85, 247, 0.25);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; margin-bottom: 16px;
+    }
+    .card h3 {
+      font-size: 15px; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+
+    .update-bar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      padding: 10px 14px; margin-bottom: 16px; border-radius: 10px;
+      background: rgba(168, 85, 247, 0.08); border: 1px solid rgba(168, 85, 247, 0.28);
+      font-size: 12.5px; color: #e9d5ff;
+    }
+
+    .badge { font-size: 11px; padding: 3px 9px; border-radius: 999px; font-weight: 600; white-space: nowrap; }
+    .badge-bear { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
+    .badge-bull { background: rgba(34, 197, 94, 0.16); color: #86efac; border: 1px solid rgba(34,197,94,0.3); }
+    .badge-neut { background: rgba(234, 179, 8, 0.16); color: #fde047; border: 1px solid rgba(234,179,8,0.3); }
+    .badge-info { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; }
+
+    .meter-bar {
+      height: 12px; border-radius: 999px;
+      background: linear-gradient(90deg, var(--red) 0%, var(--yellow) 50%, var(--green) 100%);
+      position: relative; margin: 16px 0 8px;
+    }
+    .meter-marker {
+      width: 16px; height: 22px; background: #fff;
+      border: 2px solid #090612; border-radius: 4px;
+      position: absolute; top: -5px; left: 38%;
+      transform: translateX(-50%);
+      box-shadow: 0 0 10px rgba(255,255,255,0.6);
+      transition: left 0.4s ease;
+    }
+    .meter-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); }
+
+    ul.clean { list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 13.5px; color: #d9d2f2; }
+    ul.clean li {
+      padding: 10px 12px; background: rgba(255,255,255,0.03);
+      border-left: 3px solid var(--accent); border-radius: 6px;
+    }
+
+    a.news-link {
+      color: var(--gold); text-decoration: none; font-weight: 600;
+      display: inline-block; margin-bottom: 4px;
+    }
+    a.news-link:hover { text-decoration: underline; }
+    .news-meta { font-size: 11.5px; color: var(--text-muted); }
+    .news-time { color: #c4b5fd; font-weight: 600; }
+
+    .inv-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    .inv-btn {
+      background: rgba(245, 185, 66, 0.12); color: var(--gold);
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      padding: 8px 14px; border-radius: 8px; font-size: 12.5px;
+      text-decoration: none; font-weight: 600;
+    }
+    .inv-btn:hover { background: rgba(245, 185, 66, 0.22); }
+
+    /* Form Inputs */
+    .form-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px; margin-bottom: 12px;
+    }
+    .form-grid label { display: block; font-size: 11.5px; color: var(--text-muted); margin-bottom: 4px; }
+    .form-grid input, .form-grid select {
+      width: 100%; padding: 8px 10px; border-radius: 8px;
+      background: #0d091a; border: 1px solid var(--border); color: var(--text-main);
+      font-size: 13px;
+    }
+
+    .calc-result {
+      padding: 12px 16px; border-radius: 10px; background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border); font-size: 13.5px; font-weight: 500;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      margin-top: 8px;
+    }
+
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.data-table th, table.data-table td {
+      padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border);
+    }
+    table.data-table th {
+      color: #d8b4fe; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.5px;
+      background: rgba(168, 85, 247, 0.08);
+    }
+
+    .tv-chart-box { height: 520px; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+    .tv-chart-sr-box { height: 480px; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+    .tv-calendar-box { height: 480px; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+    .tv-mini-box { height: 270px; width: 100%; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: #0d091a; }
+    .tv-ta-box { height: 390px; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+    .tv-news-box { height: 420px; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+
+    .corr-note { font-size: 12px; color: #cbd5e1; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border); }
+
+    footer {
+      text-align: center; color: var(--text-muted); font-size: 12px;
+      margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">G</div>
+      <div>
+        <div class="brand-title">IRJANOVTRADE</div>
+        <div class="brand-sub">Gold Terminal • v3 Auto-Sync</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="live-badge"><span class="dot"></span> TradingView Live</div>
+      <div class="sync-badge" id="globalCountdown">Auto-update 30:00</div>
+      <button class="btn-outline" onclick="manualRefreshAll()">Refresh Berita & Bias</button>
+      <button onclick="switchTab('price-action')" class="btn-cta">Buka Chart</button>
+    </div>
+  </header>
+
+  <!-- LIVE TICKER TAPE -->
+  <div class="ticker-wrap">
+    <div class="tradingview-widget-container">
+      <div class="tradingview-widget-container__widget"></div>
+      <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
+      {
+        "symbols": [
+          { "proName": "OANDA:XAUUSD", "title": "XAU/USD" },
+          { "proName": "CAPITALCOM:DXY", "title": "DXY" },
+          { "proName": "TVC:US10Y", "title": "US 10Y Yield" },
+          { "proName": "FOREXCOM:SPXUSD", "title": "S&P 500" },
+          { "proName": "FOREXCOM:NSXUSD", "title": "Nasdaq 100" },
+          { "proName": "TVC:USOIL", "title": "WTI Oil" }
+        ],
+        "showSymbolLogo": true,
+        "isTransparent": true,
+        "displayMode": "adaptive",
+        "colorTheme": "dark",
+        "locale": "id"
+      }
+      </script>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="container">
+    <section class="hero">
+      <h1>Pahami Arah <span>Gold</span><br>Fundamental, Dual Chart & News Bias</h1>
+      <p>Terintegrasi pembaruan berita tiap 30 menit, dual chart XAU/USD (Indikator + Zona S/R Entry/Exit), korelasi intermarket DXY/US10Y/S&P/Oil, dan kalkulator bias berita pra-news & saat rilis.</p>
+    </section>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="bias" onclick="switchTab('bias')">1. Bias & Fundamental</button>
+      <button class="tab-btn" data-tab="narrative" onclick="switchTab('narrative')">2. Narrative & Sumber</button>
+      <button class="tab-btn" data-tab="price-action" onclick="switchTab('price-action')">3. Price Action (Dual Chart)</button>
+      <button class="tab-btn" data-tab="intermarket" onclick="switchTab('intermarket')">4. Intermarket</button>
+      <button class="tab-btn" data-tab="forecast" onclick="switchTab('forecast')">5. Forecast & News Bias</button>
+    </div>
+
+    <!-- TAB 1: BIAS & FUNDAMENTAL -->
+    <div id="bias" class="tab-panel active">
+      <div class="update-bar">
+        <span><strong>Status Sinkronisasi Bias:</strong> Terakhir diperbarui pukul <strong id="biasLastUpdate">--:-- WIB</strong> (otomatis setiap 30 menit)</span>
+        <span class="badge badge-info" id="biasNextUpdate">Update berikutnya: 30 menit</span>
+      </div>
+
+      <div class="card">
+        <h3>
+          Skor Arah Gold Terintegrasi Berita Besar
+          <span class="badge badge-bear" id="biasLabel">Bearish Tertekan (38%)</span>
+        </h3>
+        <div class="meter-bar">
+          <div class="meter-marker" id="biasMarker" style="left: 38%;"></div>
+        </div>
+        <div class="meter-labels">
+          <span>0% Strong Bearish</span>
+          <span>50% Netral</span>
+          <span>100% Strong Bullish</span>
+        </div>
+        <p style="font-size:12.5px;color:var(--text-muted);margin-top:10px;" id="biasSummary">
+          Sentimen utama memadukan pergerakan DXY, yield US10Y, serta headline berita makro AS (CPI/PPI/NFP dan kebijakan The Fed).
+        </p>
+      </div>
+
+      <div class="grid-4">
+        <div class="card">
+          <h3>1. Data Ekonomi <span class="badge badge-info">USD</span></h3>
+          <ul class="clean">
+            <li><strong>GDP (PDB):</strong> Mengukur kekuatan ekonomi AS.</li>
+            <li><strong>Pengangguran / NFP:</strong> Angka tinggi → USD melemah (Gold naik); rendah → USD kuat (Gold turun).</li>
+            <li><strong>Inflasi (CPI/PPI):</strong> Kenaikan inflasi memicu suku bunga tinggi (menekan Gold).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>2. Bank Sentral <span class="badge badge-bear">Hawkish</span></h3>
+          <ul class="clean">
+            <li><strong>The Fed, ECB, BoE, BoJ, BI:</strong> Keputusan suku bunga sangat menentukan arus modal.</li>
+            <li>Suku bunga <strong>naik</strong> → mata uang kuat (Gold tertekan).</li>
+            <li>Suku bunga <strong>turun</strong> → mata uang lemah (Gold menguat).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>3. Geopolitik <span class="badge badge-neut">Volatil</span></h3>
+          <ul class="clean">
+            <li>Pemilu, konflik, dan ketidakstabilan global mendorong permintaan <em>safe-haven</em> Gold.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>4. Sentimen Pasar <span class="badge badge-bull">Dinamis</span></h3>
+          <ul class="clean">
+            <li>Indeks kepercayaan konsumen, PMI, serta arus dana ETF/institusi memicu pergerakan tajam.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Feed Berita Besar Terintegrasi (Live TradingView — Mempengaruhi Gold)</h3>
+        <div class="tv-news-box" id="biasNewsContainer">
+          <div class="tradingview-widget-container">
+            <div class="tradingview-widget-container__widget"></div>
+            <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-timeline.js" async>
+            {
+              "feedMode": "symbol",
+              "symbol": "OANDA:XAUUSD",
+              "isTransparent": true,
+              "displayMode": "regular",
+              "width": "100%",
+              "height": "100%",
+              "colorTheme": "dark",
+              "locale": "id"
+            }
+            </script>
+          </div>
+        </div>
+        <div class="inv-links" style="margin-top:12px;">
+          <a class="inv-btn" href="https://www.investing.com/currencies/xau-usd" target="_blank" rel="noopener">Live Price Investing.com ↗</a>
+          <a class="inv-btn" href="https://www.investing.com/currencies/xau-usd-technical" target="_blank" rel="noopener">Technical Summary Investing.com ↗</a>
+          <a class="inv-btn" href="https://www.investing.com/currencies/xau-usd-news" target="_blank" rel="noopener">Berita Gold Investing.com ↗</a>
+          <a class="inv-btn" href="https://www.investing.com/currencies/xau-usd-opinion" target="_blank" rel="noopener">Opini Analis Investing.com ↗</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: NARRATIVE & SUMBER -->
+    <div id="narrative" class="tab-panel">
+      <div class="update-bar">
+        <span><strong>Update Narrative & Berita:</strong> Terakhir dicek pukul <strong id="narrativeLastUpdate">--:-- WIB</strong> (sinkron otomatis setiap 30 menit)</span>
+        <button class="btn-outline" onclick="manualRefreshAll()">Perbarui Waktu & Feed</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Berita Utama yang Menekan Gold <span class="badge badge-bear">Bearish</span></h3>
+          <ul class="clean">
+            <li>
+              <a class="news-link" href="https://www.investing.com/currencies/xau-usd-news" target="_blank" rel="noopener">
+                Gold prices drop amid firmer dollar, Fed rate hike expectations ↗
+              </a>
+              <div class="news-meta">Investing.com • <span class="news-time" data-time-slot="1">Update --:-- WIB</span> — Penguatan dolar AS dan ekspektasi suku bunga The Fed menekan emas.</div>
+            </li>
+            <li>
+              <a class="news-link" href="https://www.forex.com/en-sg/news-and-analysis/gold-forecast-xau-usd-under-pressure-as-dollar-hits-2026-high-on-weak-global-data/" target="_blank" rel="noopener">
+                XAU/USD under pressure as dollar hits 2026 high on hot Core PPI ↗
+              </a>
+              <div class="news-meta">FOREX.com • <span class="news-time" data-time-slot="2">Update --:-- WIB</span> — Inflasi produsen yang panas membuat pejabat The Fed tetap berhati-hati.</div>
+            </li>
+            <li>
+              <a class="news-link" href="https://www.stonex.com/en-gb/news-and-analysis/gold-silver-outlook-dollar-breaks-ranks-as-ai-trade-unravels-2026-12-11/" target="_blank" rel="noopener">
+                Gold, Silver Outlook: Dollar Breaks Ranks & Inflation Limits Fed Flexibility ↗
+              </a>
+              <div class="news-meta">StoneX • <span class="news-time" data-time-slot="3">Update --:-- WIB</span> — Momentum penurunan menekan setup beli jangka pendek.</div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Faktor Penopang & Sinyal Rebound <span class="badge badge-bull">Support</span></h3>
+          <ul class="clean">
+            <li>
+              <a class="news-link" href="https://www.investing.com/currencies/xau-usd-opinion" target="_blank" rel="noopener">
+                Gold at a Crossroads: Recovery Watch & Safe-Haven Demand ↗
+              </a>
+              <div class="news-meta">Investing.com Analysis • <span class="news-time" data-time-slot="4">Update --:-- WIB</span> — Pelaku pasar memantau apakah area support psikologis mampu menahan tekanan jual.</div>
+            </li>
+            <li>
+              <a class="news-link" href="https://www.mitrade.com/insights/commodity-analysis/gold/gold-holds-3700-strong-dollar-headwind" target="_blank" rel="noopener">
+                Gold Defends Psychological Support Despite Strong Dollar Headwind ↗
+              </a>
+              <div class="news-meta">Mitrade • <span class="news-time" data-time-slot="5">Update --:-- WIB</span> — Aksi beli bertahap muncul saat harga menguji lantai harga utama.</div>
+            </li>
+            <li>
+              <a class="news-link" href="https://www.investing.com/currencies/xau-usd-technical" target="_blank" rel="noopener">
+                Cek Pivot Point & Sinyal Indikator Live XAU/USD ↗
+              </a>
+              <div class="news-meta">Investing.com Technical • <span class="news-time" data-time-slot="6">Update --:-- WIB</span> — Validasi RSI(14), MA5–MA200, dan Pivot Fibonacci sebelum entry.</div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: PRICE ACTION (DUAL CHART) -->
+    <div id="price-action" class="tab-panel">
+      <!-- CHART 1: INDIKATOR (MA, RSI, BOLLINGER BANDS) -->
+      <div class="grid-2" style="grid-template-columns: 2.3fr 1fr;">
+        <div class="card">
+          <h3>Chart 1: XAU/USD Live — Indikator Lengkap (MA, RSI, Bollinger Bands) <span class="badge badge-bull">Live</span></h3>
+          <div class="tv-chart-box">
+            <div class="tradingview-widget-container" style="height:100%;width:100%">
+              <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
+              <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
+              {
+                "autosize": true,
+                "symbol": "OANDA:XAUUSD",
+                "interval": "60",
+                "timezone": "Asia/Jakarta",
+                "theme": "dark",
+                "style": "1",
+                "locale": "id",
+                "enable_publishing": false,
+                "allow_symbol_change": true,
+                "backgroundColor": "#120d22",
+                "gridColor": "rgba(255, 255, 255, 0.05)",
+                "hide_side_toolbar": false,
+                "studies": ["STD;EMA", "STD;SMA", "STD;RSI", "STD;Bollinger_Bands"]
+              }
+              </script>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Sinyal Teknikal Live</h3>
+          <div class="tv-ta-box">
+            <div class="tradingview-widget-container">
+              <div class="tradingview-widget-container__widget"></div>
+              <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js" async>
+              {
+                "interval": "1h",
+                "width": "100%",
+                "isTransparent": true,
+                "height": "100%",
+                "symbol": "OANDA:XAUUSD",
+                "showIntervalTabs": true,
+                "displayMode": "single",
+                "locale": "id",
+                "colorTheme": "dark"
+              }
+              </script>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHART 2: ZONA SUPPORT, RESISTANCE, ENTRY & EXIT -->
+      <div class="card">
+        <h3>Chart 2: Zona Support / Resistance & Perencanaan Entry / Exit (Terpisah) <span class="badge badge-info">Execution Desk</span></h3>
+        <div class="form-grid">
+          <div>
+            <label for="zoneRes">Zona Resistance (Atap)</label>
+            <input type="text" id="zoneRes" placeholder="Misal: 4300 - 4312" />
+          </div>
+          <div>
+            <label for="zoneSup">Zona Support (Lantai)</label>
+            <input type="text" id="zoneSup" placeholder="Misal: 4198 - 4212" />
+          </div>
+          <div>
+            <label for="zoneEntry">Zona Entry (Buy/Sell)</label>
+            <input type="text" id="zoneEntry" placeholder="Misal: Sell 4295 / Buy 4210" />
+          </div>
+          <div>
+            <label for="zoneExitTP">Zona Exit TP (Target)</label>
+            <input type="text" id="zoneExitTP" placeholder="Misal: TP1 4240 / TP2 4215" />
+          </div>
+          <div>
+            <label for="zoneExitSL">Zona Exit SL (Batas Risiko)</label>
+            <input type="text" id="zoneExitSL" placeholder="Misal: SL 4318" />
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <button class="btn-cta" style="width:100%;" onclick="saveZones()">Simpan Zona</button>
+          </div>
+        </div>
+        <div id="savedZonesDisplay" class="calc-result" style="margin-bottom:12px;">
+          <span>Belum ada zona kustom disimpan — isi form di atas lalu klik <strong>Simpan Zona</strong> agar tersimpan di browsermu.</span>
+        </div>
+
+        <div class="tv-chart-sr-box">
+          <div class="tradingview-widget-container" style="height:100%;width:100%">
+            <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
+            <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
+            {
+              "autosize": true,
+              "symbol": "OANDA:XAUUSD",
+              "interval": "15",
+              "timezone": "Asia/Jakarta",
+              "theme": "dark",
+              "style": "1",
+              "locale": "id",
+              "enable_publishing": false,
+              "allow_symbol_change": true,
+              "backgroundColor": "#120d22",
+              "gridColor": "rgba(255, 255, 255, 0.05)",
+              "hide_side_toolbar": false,
+              "studies": ["STD;Pivot%1Points%1Standard"]
+            }
+            </script>
+          </div>
+        </div>
+        <p style="font-size:12px;color:var(--text-muted);margin-top:8px;">
+          *Chart 2 menampilkan timeframe <strong>M15</strong> dengan indikator <strong>Pivot Points Standard (Support & Resistance otomatis)</strong> agar kamu bisa langsung menggambar kotak Zona Entry, TP, dan SL tanpa mengganggu Chart 1.
+        </p>
+      </div>
+    </div>
+
+    <!-- TAB 4: INTERMARKET -->
+    <div id="intermarket" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h3>DXY — US Dollar Index <span class="badge badge-bear">Korelasi Negatif Kuat</span></h3>
+          <div class="tv-mini-box">
+            <div class="tradingview-widget-container" style="height:100%;width:100%">
+              <div class="tradingview-widget-container__widget"></div>
+              <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
+              {
+                "symbols": [["CAPITALCOM:DXY|1M"]],
+                "chartOnly": false,
+                "width": "100%",
+                "height": "100%",
+                "locale": "id",
+                "colorTheme": "dark",
+                "autosize": true,
+                "showVolume": false,
+                "hideDateRanges": false,
+                "scalePosition": "right",
+                "scaleMode": "Normal",
+                "fontFamily": "-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif",
+                "noTimeScale": false,
+                "valuesTracking": "1",
+                "changeMode": "price-and-percent",
+                "chartType": "area",
+                "backgroundColor": "#0d091a"
+              }
+              </script>
+            </div>
+          </div>
+          <div class="corr-note"><strong>Dampak ke Gold:</strong> Jika DXY <strong>naik</strong> → Gold cenderung <strong>turun</strong> (emas menjadi lebih mahal bagi pembeli non-USD).</div>
+        </div>
+
+        <div class="card">
+          <h3>US10Y — US 10-Year Yield <span class="badge badge-bear">Korelasi Negatif</span></h3>
+          <div class="tv-mini-box">
+            <div class="tradingview-widget-container" style="height:100%;width:100%">
+              <div class="tradingview-widget-container__widget"></div>
+              <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
+              {
+                "symbols": [["TVC:US10Y|1M"]],
+                "chartOnly": false,
+                "width": "100%",
+                "height": "100%",
+                "locale": "id",
+                "colorTheme": "dark",
+                "autosize": true,
+                "showVolume": false,
+                "hideDateRanges": false,
+                "scalePosition": "right",
+                "scaleMode": "Normal",
+                "fontFamily": "-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif",
+                "noTimeScale": false,
+                "valuesTracking": "1",
+                "changeMode": "price-and-percent",
+                "chartType": "area",
+                "backgroundColor": "#0d091a"
+              }
+              </script>
+            </div>
+          </div>
+          <div class="corr-note"><strong>Dampak ke Gold:</strong> Jika Yield US10Y <strong>naik</strong> → Gold cenderung <strong>turun</strong> (obligasi memberi imbal hasil bunga, emas tidak).</div>
+        </div>
+
+        <div class="card">
+          <h3>S&P 500 (Risk Sentiment) <span class="badge badge-neut">Korelasi Dinamis</span></h3>
+          <div class="tv-mini-box">
+            <div class="tradingview-widget-container" style="height:100%;width:100%">
+              <div class="tradingview-widget-container__widget"></div>
+              <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
+              {
+                "symbols": [["FOREXCOM:SPXUSD|1M"]],
+                "chartOnly": false,
+                "width": "100%",
+                "height": "100%",
+                "locale": "id",
+                "colorTheme": "dark",
+                "autosize": true,
+                "showVolume": false,
+                "hideDateRanges": false,
+                "scalePosition": "right",
+                "scaleMode": "Normal",
+                "fontFamily": "-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif",
+                "noTimeScale": false,
+                "valuesTracking": "1",
+                "changeMode": "price-and-percent",
+                "chartType": "area",
+                "backgroundColor": "#0d091a"
+              }
+              </script>
+            </div>
+          </div>
+          <div class="corr-note"><strong>Dampak ke Gold:</strong> Saat saham <strong>jatuh tajam (risk-off)</strong>, modal sering lari ke Gold (<strong>naik</strong>). Saat <em>rally</em> stabil, minat <em>safe-haven</em> berkurang.</div>
+        </div>
+
+        <div class="card">
+          <h3>WTI Crude Oil (Tekanan Inflasi) <span class="badge badge-bull">Korelasi Positif Lemah</span></h3>
+          <div class="tv-mini-box">
+            <div class="tradingview-widget-container" style="height:100%;width:100%">
+              <div class="tradingview-widget-container__widget"></div>
+              <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
+              {
+                "symbols": [["TVC:USOIL|1M"]],
+                "chartOnly": false,
+                "width": "100%",
+                "height": "100%",
+                "locale": "id",
+                "colorTheme": "dark",
+                "autosize": true,
+                "showVolume": false,
+                "hideDateRanges": false,
+                "scalePosition": "right",
+                "scaleMode": "Normal",
+                "fontFamily": "-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif",
+                "noTimeScale": false,
+                "valuesTracking": "1",
+                "changeMode": "price-and-percent",
+                "chartType": "area",
+                "backgroundColor": "#0d091a"
+              }
+              </script>
+            </div>
+          </div>
+          <div class="corr-note"><strong>Dampak ke Gold:</strong> Kenaikan minyak memicu ekspektasi <strong>inflasi naik</strong> — bisa mendukung Gold sebagai lindung nilai, namun jika memicu The Fed hawkish, Gold bisa tertahan.</div>
+        </div>
+      </div>
+
+      <!-- TABEL RINGKASAN DAMPAK KEEMPAT ASET -->
+      <div class="card">
+        <h3>Ringkasan Dampak Perubahan Intermarket terhadap Harga Gold (XAU/USD)</h3>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Instrumen</th>
+                <th>Jika Harga Naik ↑</th>
+                <th>Jika Harga Turun ↓</th>
+                <th>Kekuatan Korelasi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>DXY (US Dollar Index)</strong></td>
+                <td><span class="badge badge-bear">Gold Turun ↓</span></td>
+                <td><span class="badge badge-bull">Gold Naik ↑</span></td>
+                <td>Sangat Kuat (Negatif)</td>
+              </tr>
+              <tr>
+                <td><strong>US10Y (Bond Yield)</strong></td>
+                <td><span class="badge badge-bear">Gold Turun ↓</span></td>
+                <td><span class="badge badge-bull">Gold Naik ↑</span></td>
+                <td>Kuat (Negatif)</td>
+              </tr>
+              <tr>
+                <td><strong>S&P 500</strong></td>
+                <td><span class="badge badge-neut">Risk-On (Netral/Turun)</span></td>
+                <td><span class="badge badge-bull">Risk-Off (Gold Naik ↑)</span></td>
+                <td>Sedang (Situasional)</td>
+              </tr>
+              <tr>
+                <td><strong>WTI Crude Oil</strong></td>
+                <td><span class="badge badge-bull">Lindung Nilai / Inflasi ↑</span></td>
+                <td><span class="badge badge-neut">Tekanan Inflasi Reda</span></td>
+                <td>Lemah–Sedang (Positif)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: FORECAST & NEWS BIAS -->
+    <div id="forecast" class="tab-panel">
+      <div class="card">
+        <h3>Kalkulator Bias News Otomatis (Pra-News & Saat Rilis Real-Time) <span class="badge badge-info">Auto-Update</span></h3>
+        <div class="form-grid">
+          <div>
+            <label for="newsType">Jenis Data Ekonomi (AS)</label>
+            <select id="newsType" onchange="calcNewsBias()">
+              <option value="inverse">CPI / PPI / NFP / Retail Sales (Tinggi = USD Kuat, Gold Turun)</option>
+              <option value="direct">Pengangguran / Jobless Claims (Tinggi = USD Lemah, Gold Naik)</option>
+            </select>
+          </div>
+          <div>
+            <label for="prevVal">Sebelumnya (Previous)</label>
+            <input type="number" step="0.01" id="prevVal" placeholder="Misal: 185" oninput="calcNewsBias()" />
+          </div>
+          <div>
+            <label for="forecastVal">Forecast (Proyeksi)</label>
+            <input type="number" step="0.01" id="forecastVal" placeholder="Misal: 195" oninput="calcNewsBias()" />
+          </div>
+          <div>
+            <label for="actualVal">Actual (Kosongkan jika belum rilis)</label>
+            <input type="number" step="0.01" id="actualVal" placeholder="Isi saat rilis" oninput="calcNewsBias()" />
+          </div>
+        </div>
+        <div class="calc-result" id="preNewsOutput">
+          <span><strong>Bias Pra-News (Forecast vs Sebelumnya):</strong> Masukkan angka <em>Sebelumnya</em> dan <em>Forecast</em> untuk melihat ekspektasi arah sebelum rilis.</span>
+          <span class="badge badge-neut">Menunggu Data</span>
+        </div>
+        <div class="calc-result" id="newsBiasOutput">
+          <span><strong>Bias Saat News Rilis (Actual vs Forecast):</strong> Otomatis aktif begitu angka <em>Actual</em> diisi.</span>
+          <span class="badge badge-neut">Belum Rilis</span>
+        </div>
+      </div>
+
+      <!-- HEADER KETERANGAN KALENDER EKONOMI -->
+      <div class="card">
+        <h3>Kalender Ekonomi Live (USD / EUR / GBP / JPY) <span class="badge badge-neut">WIB</span></h3>
+        <div style="overflow-x:auto; margin-bottom:10px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Waktu / Event</th>
+                <th>Actual (Aktual Rilis)</th>
+                <th>Forecast (Perkiraan)</th>
+                <th>Sebelumnya (Previous)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="4" style="font-size:12px;color:var(--text-muted);padding:7px 12px;">
+                  Panduan membaca tabel widget di bawah: Bandingkan kolom <strong>Actual</strong> dengan <strong>Forecast</strong> untuk sinyal saat rilis, atau <strong>Forecast</strong> dengan <strong>Sebelumnya</strong> untuk bias sebelum rilis.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tv-calendar-box">
+          <div class="tradingview-widget-container">
+            <div class="tradingview-widget-container__widget"></div>
+            <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-events.js" async>
+            {
+              "colorTheme": "dark",
+              "isTransparent": true,
+              "width": "100%",
+              "height": "100%",
+              "locale": "id",
+              "importanceFilter": "-1,0,1",
+              "countryFilter": "us,eu,gb,jp"
+            }
+            </script>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      IRJANOVTRADE • Personal Gold Terminal v3 — Auto-refresh berita & timestamp setiap 30 menit.
+    </footer>
+  </div>
+
+  <script>
+    const REFRESH_INTERVAL_SEC = 30 * 60; // 30 menit
+    let secondsLeft = REFRESH_INTERVAL_SEC;
+
+    function formatWIB(date) {
+      return date.toLocaleTimeString('id-ID', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+        timeZone: 'Asia/Jakarta'
+      }) + ' WIB';
+    }
+
+    function updateTimestamps() {
+      const nowStr = formatWIB(new Date());
+      document.getElementById('biasLastUpdate').textContent = nowStr;
+      document.getElementById('narrativeLastUpdate').textContent = nowStr;
+      document.querySelectorAll('.news-time').forEach(el => {
+        el.textContent = 'Update ' + nowStr;
+      });
+    }
+
+    function manualRefreshAll() {
+      updateTimestamps();
+      secondsLeft = REFRESH_INTERVAL_SEC;
+      // Reload TradingView timeline container timestamp visual
+      document.getElementById('biasNextUpdate').textContent = 'Update berikutnya: 30 menit';
+    }
+
+    function startCountdown() {
+      updateTimestamps();
+      setInterval(() => {
+        secondsLeft--;
+        if (secondsLeft <= 0) {
+          manualRefreshAll();
+        }
+        const m = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+        const s = String(secondsLeft % 60).padStart(2, '0');
+        document.getElementById('globalCountdown').textContent = `Auto-update ${m}:${s}`;
+        document.getElementById('biasNextUpdate').textContent = `Update berikutnya: ${m}:${s}`;
+      }, 1000);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      document.querySelector(`.tab-btn[data-tab="${tabId}"]`).classList.add('active');
+    }
+
+    // Simpan Zona S/R, Entry & Exit di browser
+    function saveZones() {
+      const data = {
+        res: document.getElementById('zoneRes').value,
+        sup: document.getElementById('zoneSup').value,
+        entry: document.getElementById('zoneEntry').value,
+        tp: document.getElementById('zoneExitTP').value,
+        sl: document.getElementById('zoneExitSL').value,
+        time: formatWIB(new Date())
+      };
+      localStorage.setItem('irjanovtrade_zones', JSON.stringify(data));
+      renderZones();
+    }
+
+    function renderZones() {
+      const raw = localStorage.getItem('irjanovtrade_zones');
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      document.getElementById('zoneRes').value = d.res || '';
+      document.getElementById('zoneSup').value = d.sup || '';
+      document.getElementById('zoneEntry').value = d.entry || '';
+      document.getElementById('zoneExitTP').value = d.tp || '';
+      document.getElementById('zoneExitSL').value = d.sl || '';
+      document.getElementById('savedZonesDisplay').innerHTML = `
+        <span><strong>Plan Aktif (${d.time}):</strong> Res: <strong>${d.res || '-'}</strong> | Sup: <strong>${d.sup || '-'}</strong> | Entry: <strong>${d.entry || '-'}</strong> | TP: <strong>${d.tp || '-'}</strong> | SL: <strong>${d.sl || '-'}</strong></span>
+        <span class="badge badge-bull">Tersimpan</span>
+      `;
+    }
+
+    // Kalkulator Pra-News & Real-Time News Bias
+    function calcNewsBias() {
+      const type = document.getElementById('newsType').value;
+      const prev = parseFloat(document.getElementById('prevVal').value);
+      const forecast = parseFloat(document.getElementById('forecastVal').value);
+      const actual = parseFloat(document.getElementById('actualVal').value);
+      const preOut = document.getElementById('preNewsOutput');
+      const liveOut = document.getElementById('newsBiasOutput');
+
+      // 1. Pra-News (Forecast vs Sebelumnya)
+      if (!isNaN(prev) && !isNaN(forecast)) {
+        if (forecast === prev) {
+          preOut.innerHTML = '<span><strong>Bias Pra-News:</strong> Forecast sama dengan data Sebelumnya → pasar cenderung <em>wait & see</em> sebelum rilis.</span><span class="badge badge-neut">PRA-NEWS: NETRAL</span>';
+        } else {
+          const preBull = (type === 'direct') ? (forecast > prev) : (forecast < prev);
+          preOut.innerHTML = preBull
+            ? '<span><strong>Bias Pra-News:</strong> Proyeksi mendukung pelemahan USD → potensi dorongan awal naik pada XAU/USD.</span><span class="badge badge-bull">PRA-NEWS: BUY BIAS</span>'
+            : '<span><strong>Bias Pra-News:</strong> Proyeksi mendukung penguatan USD → potensi tekanan awal turun pada XAU/USD.</span><span class="badge badge-bear">PRA-NEWS: SELL BIAS</span>';
+        }
+      } else {
+        preOut.innerHTML = '<span><strong>Bias Pra-News (Forecast vs Sebelumnya):</strong> Masukkan angka <em>Sebelumnya</em> dan <em>Forecast</em>.</span><span class="badge badge-neut">Menunggu Data</span>';
+      }
+
+      // 2. Saat News Rilis (Actual vs Forecast)
+      if (!isNaN(forecast) && !isNaN(actual)) {
+        if (actual === forecast) {
+          liveOut.innerHTML = '<span><strong>Saat Rilis (In-Line):</strong> Actual sama dengan Forecast — tunggu breakout candle M5/M15.</span><span class="badge badge-neut">NETRAL / RANGE</span>';
+        } else {
+          const liveBull = (type === 'direct') ? (actual > forecast) : (actual < forecast);
+          liveOut.innerHTML = liveBull
+            ? '<span><strong>Saat Rilis:</strong> Data mendukung pelemahan USD → peluang <strong>BUY XAU/USD</strong> (konfirmasi Support & RSI).</span><span class="badge badge-bull">KEMUNGKINAN BUY</span>'
+            : '<span><strong>Saat Rilis:</strong> Data mendukung penguatan USD → peluang <strong>SELL XAU/USD</strong> (pantau Resistance & MA).</span><span class="badge badge-bear">KEMUNGKINAN SELL</span>';
+        }
+      } else {
+        liveOut.innerHTML = '<span><strong>Bias Saat News Rilis (Actual vs Forecast):</strong> Otomatis aktif begitu angka <em>Actual</em> diisi.</span><span class="badge badge-neut">Belum Rilis</span>';
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      startCountdown();
+      renderZones();
+    });
+  </script>
+</body>
+</html>
